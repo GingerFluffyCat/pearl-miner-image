@@ -20,8 +20,12 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/gingerfluffycat/pearl-miner:v100.98
+          tags: ghcr.io/gingerfluffycat/pearl-miner:v100.98-s2
       - name: smoke test (no GPU here, the miner must at least start and print its version)
         run: |
-          docker run --rm ghcr.io/gingerfluffycat/pearl-miner:v100.98 ./bzminer --version || true
-          docker run --rm ghcr.io/gingerfluffycat/pearl-miner:v100.98 sh -c 'test -x /opt/bzminer/bzminer && ls /opt/bzminer | head'
+          I=ghcr.io/gingerfluffycat/pearl-miner:v100.98-s2
+          docker run --rm $I sh -c 'test -x /opt/bzminer/bzminer && test -x /usr/sbin/sshd && test -x /usr/local/bin/farmstart'
+          ssh-keygen -q -t ed25519 -N '' -f k
+          docker run -d --name t -p 2222:22 -e FARM_SSH_KEY="$(cat k.pub)" $I
+          sleep 5; docker logs t
+          ssh -i k -p 2222 -o StrictHostKeyChecking=no -o BatchMode=yes root@127.0.0.1 'grep FARMSTAGE /root/farmstage.log'

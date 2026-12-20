@@ -1,0 +1,15 @@
+# Pearl miner image: the official bzminer Linux release, checksum-verified at build time, nothing downloaded at start.
+# NVIDIA libraries are injected by the host's container toolkit (Vast runs containers with --gpus).
+# No wallet, key or password is in this image: the payout address and worker name are arguments at run time.
+FROM ubuntu:24.04
+ARG BZ_VERSION=v100.98
+ARG BZ_SHA256=efded9976b4c4ac35b0826db295e376a8103b325bc85aacd358f90f0f92242ea
+ADD https://github.com/bzminer/bzminer/releases/download/${BZ_VERSION}/bzminer_${BZ_VERSION}_linux.tar.gz /tmp/b.tgz
+RUN echo "${BZ_SHA256}  /tmp/b.tgz" | sha256sum -c - \
+ && mkdir -p /opt/bzminer && tar xzf /tmp/b.tgz -C /opt/bzminer --strip-components=1 && rm /tmp/b.tgz \
+ && test -x /opt/bzminer/bzminer
+COPY farmrun.sh /usr/local/bin/farmrun
+RUN sed -i 's/\r$//' /usr/local/bin/farmrun && chmod 755 /usr/local/bin/farmrun
+ENV NVIDIA_VISIBLE_DEVICES=all NVIDIA_DRIVER_CAPABILITIES=compute,utility
+WORKDIR /opt/bzminer
+CMD ["farmrun"]

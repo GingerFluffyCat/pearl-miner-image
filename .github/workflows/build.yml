@@ -26,6 +26,7 @@ jobs:
           I=ghcr.io/gingerfluffycat/pearl-miner:v100.98-s2
           docker run --rm $I sh -c 'test -x /opt/bzminer/bzminer && test -x /usr/sbin/sshd && test -x /usr/local/bin/farmstart'
           ssh-keygen -q -t ed25519 -N '' -f k
-          docker run -d --name t -p 2222:22 -e FARM_SSH_KEY="$(cat k.pub)" $I
-          sleep 5; docker logs t
+          trap 'docker rm -f pearl-ssh-smoke >/dev/null 2>&1 || true' EXIT
+          docker run -d --name pearl-ssh-smoke -p 127.0.0.1:2222:22 -e FARM_SSH_KEY="$(cat k.pub)" $I
+          sleep 5; docker logs pearl-ssh-smoke
           ssh -i k -p 2222 -o StrictHostKeyChecking=no -o BatchMode=yes root@127.0.0.1 'grep FARMSTAGE /root/farmstage.log'

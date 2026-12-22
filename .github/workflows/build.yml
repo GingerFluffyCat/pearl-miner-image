@@ -20,10 +20,10 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/gingerfluffycat/pearl-miner:v100.99-x8
+          tags: ghcr.io/gingerfluffycat/pearl-miner:v100.99-x8-slim
       - name: smoke test (no GPU here, the miner must at least start and print its version)
         run: |
-          I=ghcr.io/gingerfluffycat/pearl-miner:v100.99-x8
+          I=ghcr.io/gingerfluffycat/pearl-miner:v100.99-x8-slim
           docker run --rm $I sh -c 'test -x /opt/bzminer/bzminer && test -x /usr/sbin/sshd && test -x /usr/local/bin/farmstart'
           ssh-keygen -q -t ed25519 -N '' -f k
           trap 'docker rm -f pearl-ssh-smoke >/dev/null 2>&1 || true' EXIT

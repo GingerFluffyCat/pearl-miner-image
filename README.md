@@ -10,7 +10,11 @@ The official [bzminer](https://github.com/bzminer/bzminer) Linux release in a re
 docker run --gpus all ghcr.io/gingerfluffycat/pearl-miner:v100.98 farmrun <wallet> <worker> <pool host>
 ```
 
-## v100.99-x8 (current)
+## v100.99-x8-slim (current)
+
+The same miner and start as v100.99-x8, built in two stages so the image holds bzminer once (~185 MB to pull instead of 335 MB).
+
+## v100.99-x8
 
 bzminer v100.99, started with `--pearl-mode x8` (set `FARM_MINER_ARGS` to change it; an empty value runs the miner's default). On an RTX 3090 bzminer's K3 mode never started, and forced X8 was as fast as the default.
 The older `v100.98-s2` tag stays in the registry.
